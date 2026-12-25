@@ -1,0 +1,79 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: zr-procurement-ai-platform
+  datasource:
+    # 主数据源：可读写（导入、异常流转等）
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/zr_procurement_ai_db?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&useSSL=false
+    username: root
+    password: root
+    hikari:
+      maximum-pool-size: 15
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+
+# ============================================================
+# zr 自定义配置：JWT / AI 模型 / 只读数据源 / 文件目录
+# ============================================================
+zr:
+  jwt:
+    secret: ${ZR_JWT_SECRET:zr-procurement-ai-platform-jwt-signing-key-change-in-production-2026}
+    expiration-ms: 86400000
+    header: Authorization
+  admin:
+    # 管理员初始账号密码，生产部署务必通过环境变量设置强密码
+    username: ${ZR_ADMIN_USERNAME:admin}
+    password: ${ZR_ADMIN_PASSWORD:admin123}
+  ai:
+    # deepseek / qwen / ollama / mock（可用环境变量 ZR_AI_PROVIDER 覆盖，便于一键切换联调）
+    provider: ${ZR_AI_PROVIDER:mock}
+    # 强制模型输出 json_object（DeepSeek / 通义千问 OpenAI 兼容模式均支持）
+    json-mode: true
+    # 单次请求超时（秒）
+    timeout-seconds: 60
+    # 网络异常 / 5xx / 429 自动重试次数
+    max-retries: 2
+    # 真实模型不可用（无 Key / 超时 / 报错）时是否降级到本地规则引擎，保证服务不中断
+    fallback-to-mock: true
+    # 追加到系统提示词的业务口径（可选）
+    prompt-extra: ""
+    deepseek:
+      base-url: ${DEEPSEEK_BASE_URL:https://api.deepseek.com/v1}
+      api-key: ${DEEPSEEK_API_KEY:}
+      model: ${DEEPSEEK_MODEL:deepseek-chat}
+      temperature: 0
+    qwen:
+      base-url: ${QWEN_BASE_URL:https://dashscope.aliyuncs.com/compatible-mode/v1}
+      api-key: ${QWEN_API_KEY:}
+      model: ${QWEN_MODEL:qwen-plus}
+      temperature: 0
+    ollama:
+      base-url: ${OLLAMA_BASE_URL:http://localhost:11434/v1}
+      api-key: ollama
+      model: ${OLLAMA_MODEL:qwen2.5-coder:7b}
+      temperature: 0
+  sql-guard:
+    max-limit: 200
+    preview-rows: 10
+  storage:
+    upload-dir: ./uploads
+    export-dir: ./exports
