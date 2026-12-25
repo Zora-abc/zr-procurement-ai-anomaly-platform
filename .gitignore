@@ -28,3 +28,4 @@ exports/
 # 敏感配置（本地覆盖）
 backend/src/main/resources/application-local.yml
 .env
+.cursor/mcp.json
