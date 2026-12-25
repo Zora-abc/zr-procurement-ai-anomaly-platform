@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "procurement-data": {
+      "command": "python",
+      "args": ["<绝对路径>/mcp-server/mcp_server.py"],
+      "env": {
+        "ZR_API_BASE_URL": "http://127.0.0.1:8080",
+        "ZR_API_USERNAME": "<用户名>",
+        "ZR_API_PASSWORD": "<密码>"
+      }
+    }
+  }
+}

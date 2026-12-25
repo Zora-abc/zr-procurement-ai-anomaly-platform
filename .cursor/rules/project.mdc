@@ -1,0 +1,44 @@
+---
+description: 采购商品数据智能分析与异常跟进平台的架构、安全护栏与编码规范
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# 项目开发规范（Cursor Rules）
+
+## 项目定位
+采购商品数据智能分析与异常跟进平台：Excel/CSV 导入解析入库 → 自然语言问数（受安全护栏约束的只读 SQL + 图表）→ 异常台账分类与状态流转 → Excel/PDF 导出。
+
+## 技术栈
+- 前端：Vue 3 + Vite + Element Plus + ECharts + Pinia
+- 后端：Spring Boot 3.2 + MyBatis-Plus 3.5 + Spring Security + JWT + Validation
+- 数据：MySQL 8.0（主读写数据源 + 独立只读数据源）、EasyExcel、JSqlParser、iText 8
+- AI：OpenAI 兼容协议，DeepSeek / 通义千问 / Ollama / Mock 可插拔
+- 工具链：Python 标准库（数据生成、模拟服务、MCP Server）
+
+## 分层约定
+- Controller 仅做参数校验与响应包装，不写业务逻辑与 SQL。
+- Service 承载业务逻辑，Mapper 负责数据访问；多表写入加 `@Transactional`。
+- 入参 DTO + Validation，出参 VO；实体不直接暴露给前端。
+- 所有接口返回统一结构 `code / message / data / timestamp`。
+
+## 安全红线（不可违反）
+1. AI 只生成并执行只读 SQL，禁止任何写语句（INSERT/UPDATE/DELETE/DROP/ALTER/TRUNCATE）。
+2. 五重护栏顺序不可变：只读关键字 → JSqlParser AST 语义判定 → 表白名单 → 强制 LIMIT → EXPLAIN 预检；先剥离字符串字面量再校验，避免误杀合法条件。
+3. 问数两段式：先 preview（前 10 行 + previewToken），人工确认后 confirm；token 绑定已校验 SQL，确认时二次校验，禁止前端回传 SQL 直执行。
+4. 问数走只读数据源账号，形成应用层 + 数据库权限层纵深防御。
+5. 账号密码、JWT 密钥、模型 API Key 一律环境变量注入，禁止入库、入日志、入提交。
+6. MCP 工具集只暴露只读查询能力，不新增导入、流转、确认执行等写工具。
+
+## 验证命令
+```bash
+cd backend && mvn test
+cd frontend && npm run build
+python mcp-server/mcp_server.py --selftest
+```
+
+## 提交前检查
+- 不提交任何凭据、token 或本地覆盖配置（见 `.gitignore`）。
+- 改动护栏 / 数据源 / 认证逻辑时同步更新单元测试。
+- 保持对外文档、页面与导出内容中性专业，不含个人信息或宣传性表述。

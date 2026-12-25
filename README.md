@@ -13,6 +13,7 @@
 | 异常业务闭环 | 新增/修改/删除失败自动分类入库 → 待处理台账 → 状态机流转 → 处理备注 → Excel/PDF 报表 |
 | 数据导入工程化 | EasyExcel 流式解析、模板下载、字段校验、批次事务、幂等去重、错误行明细回执 |
 | 模型可插拔 | 抽象 `ZrLlmClient`，支持 DeepSeek / 通义千问 / 本地 Ollama，通过配置切换 |
+| MCP 与 AI Coding 规范 | 标准库手写 MCP Server（只读工具集）对接内部系统；`CLAUDE.md` / Cursor / TRAE 三套项目 Rules 沉淀工程规范 |
 
 ---
 
@@ -42,6 +43,13 @@ zr-procurement-ai-anomaly-platform/
 │   ├── ai_mock_server.py               # 本地 OpenAI 兼容服务（HTTP 链路联调）
 │   ├── run-with-deepseek.bat           # 以 DeepSeek 启动后端
 │   └── run-with-qwen.bat               # 以通义千问启动后端
+├── mcp-server/                         # 标准库实现的 MCP Server（stdio JSON-RPC，只读工具集）
+│   ├── mcp_server.py                   # 服务主程序（含 --selftest 自检）
+│   ├── mcp-config.example.json         # 各 AI 编码工具接入配置示例
+│   └── README.md                       # 接入说明
+├── CLAUDE.md                           # Claude Code 项目规则
+├── .cursor/rules/project.mdc           # Cursor 项目规则
+├── .trae/rules/project_rules.md        # TRAE 项目规则
 ├── backend/                            # Spring Boot 后端
 │   └── src/main/java/com/zr/procurement/
 │       ├── common/                     # 统一响应、异常、错误码
@@ -147,3 +155,4 @@ python scripts/generate_demo_data.py
 ## 相关文档
 
 - [AI 模型联调指南（DeepSeek / 通义千问 / Ollama）](docs/AI模型联调指南.md)
+- [MCP 与 AI Coding 研发规范](docs/MCP与AI-Coding规范.md) ｜ [MCP Server 接入说明](mcp-server/README.md)
