@@ -28,7 +28,7 @@
 | SQL 安全 | JSqlParser（AST 只读校验） |
 | AI 服务 | Java HttpClient 调用 DeepSeek / 通义千问 / Ollama（OpenAI 兼容协议） |
 | 报表 | EasyExcel（xlsx）+ iText 8（PDF，含中文字体） |
-| 可选 | Redis、Docker Compose、Knife4j |
+| 部署与 CI | Docker Compose、GitHub Actions、Nginx |
 
 ---
 
@@ -66,6 +66,12 @@ zr-procurement-ai-anomaly-platform/
 ├── docs/                               # 运维与接口文档
 │   ├── AI模型联调指南.md                # DeepSeek / 通义千问 / Ollama 切换与验证
 │   └── 采购商品操作明细_样例.csv         # 样例导入数据
+├── docker-compose.yml                  # 一键启动 MySQL + 后端 + 前端
+├── .env.example                        # 环境变量模板（密码不入库）
+├── .github/workflows/ci.yml            # 后端单测 + 前端构建 CI
+├── backend/Dockerfile                  # 后端多阶段镜像
+├── frontend/Dockerfile                 # 前端构建 + Nginx 镜像
+├── frontend/nginx.conf                 # 静态资源与 /api 反向代理
 └── README.md
 ```
 
@@ -75,7 +81,7 @@ zr-procurement-ai-anomaly-platform/
 
 ### 1. 初始化数据库
 ```bash
-mysql -uroot -proot < sql/zr_procurement_ai_db.sql
+mysql -uroot -p < sql/zr_procurement_ai_db.sql
 ```
 > 脚本会新建数据库 `zr_procurement_ai_db`（如已存在请先确认），并写入表结构、AI 元数据与初始化数据。
 
@@ -115,7 +121,27 @@ cd frontend && npm install && npm run dev   # 默认端口 5173，/api 代理到
 ```
 生产部署建议执行 `npm run build` 生成静态资源，由 Nginx 托管并将 `/api` 反向代理到后端 `8080`。
 
-### 5. 生成样例导入文件（可选）
+### 5. Docker Compose 一键启动（推荐）
+
+需要本机安装 Docker Engine 与 Docker Compose v2：
+
+```bash
+cp .env.example .env
+# 编辑 .env，填写 DB_PASSWORD、ZR_JWT_SECRET、ZR_ADMIN_PASSWORD（均不入库）
+docker compose up -d --build
+```
+
+启动后访问 `http://localhost:5173`（前端由 Nginx 托管并将 `/api` 反向代理到后端 `8080`）；MySQL 映射在 `3307` 端口以避免与本机 MySQL 冲突，数据库在容器首次初始化时自动执行 `sql/` 建表脚本。
+
+```bash
+docker compose ps              # 查看服务状态与健康检查
+docker compose logs -f backend # 查看后端日志
+docker compose down            # 停止服务（数据卷保留）
+```
+
+国内构建如 npm 较慢，可在 `.env` 中设置 `NPM_REGISTRY=https://registry.npmmirror.com`。
+
+### 6. 生成样例导入文件（可选）
 ```bash
 python scripts/generate_demo_data.py
 ```
