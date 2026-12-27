@@ -13,7 +13,7 @@
 | 异常业务闭环 | 新增/修改/删除失败自动分类入库 → 待处理台账 → 状态机流转 → 处理备注 → Excel/PDF 报表 |
 | 数据导入工程化 | EasyExcel 流式解析、模板下载、字段校验、批次事务、幂等去重、错误行明细回执 |
 | 模型可插拔 | 抽象 `ZrLlmClient`，支持 DeepSeek / 通义千问 / 本地 Ollama，通过配置切换 |
-| MCP 与 AI Coding 规范 | 标准库手写 MCP Server（只读工具集）对接内部系统；`CLAUDE.md` / Cursor / TRAE 三套项目 Rules 沉淀工程规范 |
+| MCP 与 AI Coding 规范 | 标准库手写 MCP Server（9 个只读工具，覆盖采购分析与配套知识库检索/引用问答/评测指标）；`CLAUDE.md` / Cursor / TRAE 三套项目 Rules 沉淀工程规范 |
 
 ---
 

@@ -5,7 +5,7 @@ zr · MCP 客户端端到端冒烟测试
 
 以真实 MCP 客户端的方式拉起 mcp_server.py 子进程，通过双向 stdio 走完
 initialize → notifications/initialized → tools/list → tools/call 完整生命周期，
-并连真实后端的 4 个只读工具。凭据从环境变量读取，脚本不打印任何凭据。
+并连真实后端的 9 个只读工具（采购平台 4 个 + 知识库 5 个）。凭据从环境变量读取，脚本不打印任何凭据。
 
 运行：
   set ZR_API_USERNAME=<用户名> && set ZR_API_PASSWORD=<密码>
@@ -86,6 +86,11 @@ def main():
             ("list_anomaly_records", {"status": "PENDING", "size": 3}),
             ("get_schema_meta", {}),
             ("preview_nl_query", {"question": "按分类统计商品数量"}),
+            ("get_kb_stats", {}),
+            ("list_kb_documents", {"page": 1, "size": 3}),
+            ("search_kb_chunks", {"question": "单笔采购金额超过多少需要分管副总审批？"}),
+            ("ask_kb_question", {"question": "单笔采购金额超过多少需要分管副总审批？"}),
+            ("list_kb_eval_runs", {"page": 1, "size": 3}),
         ]
         for i, (name, args) in enumerate(cases, start=1):
             res = client.call("tools/call", {"name": name, "arguments": args})["result"]
@@ -95,9 +100,9 @@ def main():
             # 成功时服务端解包 ZrResult，content 直接是 data；失败时 isError=True
             assert isinstance(parsed, (dict, list)) and parsed, "工具返回空数据: " + name
             preview = text.replace("\n", " ")[:110]
-            print("[3/4] tools/call {} OK -> {}".format(name, preview))
+            print("  [{}] tools/call {} OK -> {}".format(i, name, preview))
 
-        print("[4/4] 全部 4 个只读工具端到端跑通（真实后端 + 子进程 stdio）")
+        print("[4/4] 全部 {} 个只读工具端到端跑通（真实后端 + 子进程 stdio）".format(len(cases)))
     finally:
         client.close()
 
